@@ -3,7 +3,8 @@ set -euo pipefail
 
 GTK=${GTK:-"main"}
 ADW=${ADW:-"main"}
-BASE=${BASE:-"gtk4-cross-base-hub-$GTK-$ADW"}
+FEDORA=${FEDORA:-"40"}
+BASE=${BASE:-"gtk4-cross-base-$GTK-$ADW"}
 
 if [[ $1 == "base" ]]; then
     echo "Building base image"
@@ -25,10 +26,11 @@ cp -rL "$IMAGE" "tmp/"
 sed -i "s/FROM ghcr.io\/miguelbaldi\/gtk4-cross:%GTKTAG%/FROM $BASE/g" "tmp/$IMAGE/Dockerfile"
 # Replace GTK and Adwaita versions.
 sed -i "s/%GTKTAG%/$GTK/g" "tmp/$IMAGE/Dockerfile" && sed -i "s/%ADWTAG%/$ADW/g" "tmp/$IMAGE/Dockerfile"
+sed -i "s/%FEDORATAG%/$FEDORA/g" "tmp/$IMAGE/Dockerfile"
 
 cd "tmp/$IMAGE" || exit
 echo "Building with tag name $TAG"
 # Start the image build.
 docker build . -t "$TAG"
 # Clean up the tmp directory.
-#rm -rf "tmp/$IMAGE"
+rm -rf "tmp/$IMAGE"
